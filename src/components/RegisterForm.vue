@@ -19,10 +19,9 @@ const message = ref("");
 const isError = ref(false);
 const showPassword = ref(false);
 
-const fieldClass =
-  "h-10 w-full rounded-btn border border-hairline bg-white px-3 text-sm text-carbon outline-none transition-colors focus:border-primary";
+const fieldClass = "field-input";
 const buttonClass =
-  "tds-transition flex h-10 items-center justify-center rounded-btn bg-primary px-5 text-sm font-medium text-white hover:bg-[#3457b1] disabled:cursor-not-allowed disabled:opacity-60";
+  "tds-transition flex h-11 w-full items-center justify-center rounded-btn bg-primary text-sm font-medium text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60";
 
 async function post(path: string, body: Record<string, unknown>) {
   const response = await fetch(apiUrl(path), {
@@ -92,7 +91,9 @@ async function confirmRegister() {
 </script>
 
 <template>
-  <div class="mx-auto max-w-md">
+  <div
+    class="form-card mx-auto max-w-md rounded-card border border-hairline bg-white p-6 sm:p-8"
+  >
     <form
       v-if="stage !== 'done'"
       class="flex flex-col gap-5"
@@ -181,19 +182,28 @@ async function confirmRegister() {
         <div id="register-code-error" class="error-msg">错误：请输入收到的验证码。</div>
       </div>
 
-      <div class="flex items-center gap-3">
+      <div class="flex flex-col gap-3">
         <button type="submit" :disabled="busy" :class="buttonClass">
           {{ busy ? "请稍候…" : stage === "form" ? "发送验证码" : "完成注册" }}
         </button>
-        <button
-          v-if="stage === 'code'"
-          type="button"
-          class="tds-transition text-sm text-primary hover:underline"
-          :disabled="busy"
-          @click="stage = 'form'"
-        >
-          返回修改
-        </button>
+        <div class="flex items-center justify-center gap-5">
+          <button
+            v-if="stage === 'code'"
+            type="button"
+            class="tds-transition text-sm text-primary hover:underline"
+            :disabled="busy"
+            @click="stage = 'form'"
+          >
+            返回修改
+          </button>
+          <a
+            v-if="stage === 'form'"
+            href="/login/"
+            class="tds-transition text-sm text-primary hover:underline"
+          >
+            已有账号？去登录
+          </a>
+        </div>
       </div>
 
       <p
@@ -208,8 +218,15 @@ async function confirmRegister() {
 
     <div v-else class="flex flex-col items-start gap-3">
       <h2 class="text-lg font-medium text-carbon">注册成功</h2>
-      <p class="text-sm text-pewter">请回到桌面客户端，使用邮箱和密码登录。</p>
-      <a href="/" class="tds-transition text-sm text-primary hover:underline">返回首页</a>
+      <p class="text-sm text-pewter">
+        请回到桌面客户端，使用邮箱和密码登录；也可以先在网页购买云同步权限。
+      </p>
+      <div class="flex items-center gap-4">
+        <a href="/pricing/" class="tds-transition text-sm text-primary hover:underline">
+          购买云同步权限
+        </a>
+        <a href="/" class="tds-transition text-sm text-primary hover:underline">返回首页</a>
+      </div>
     </div>
   </div>
 </template>

@@ -6,9 +6,12 @@ import Footer from "../components/Footer.vue";
 interface Props {
   title: string;
   description?: string;
+  /** 内容区加宽（定价、产品等多栏页面用） */
+  wide?: boolean;
 }
 
-const { title, description = "Silkio Space 官网" } = Astro.props;
+const { title, description = "Silkio Space 官网", wide = false } = Astro.props;
+const contentWidth = wide ? "max-w-5xl" : "max-w-3xl";
 ---
 
 <!doctype html>
@@ -17,6 +20,10 @@ const { title, description = "Silkio Space 官网" } = Astro.props;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#ffffff" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
     <!-- 关键内联样式：首帧前就隐藏 body 滚动条，避免 CSS 注入前后滚动条出现/消失导致 fixed header 横移 -->
@@ -31,14 +38,14 @@ const { title, description = "Silkio Space 官网" } = Astro.props;
     <div class="w-full h-screen overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable]">
       <Header client:load />
       <main class="pt-14">
-        <section class="bg-canvas px-6 py-16">
-          <div class="mx-auto max-w-345.75 text-center">
+        <section class="bg-canvas px-6 pb-12 pt-16 md:pt-20">
+          <div class="mx-auto max-w-3xl text-center">
             <h1 class="font-display text-[32px] font-semibold leading-tight text-carbon md:text-[40px]"><slot name="title" /></h1>
-            <p class="mx-auto mt-4 max-w-xl text-base text-pewter"><slot name="intro" /></p>
+            <p class="mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-pewter"><slot name="intro" /></p>
           </div>
         </section>
-        <section class="px-6 py-16">
-          <div class="mx-auto max-w-3xl">
+        <section class="border-t border-hairline px-6 py-14">
+          <div class={`mx-auto ${contentWidth}`}>
             <slot />
           </div>
         </section>

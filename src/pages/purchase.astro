@@ -1,16 +1,22 @@
 ---
-import PageLayout from "../layouts/PageLayout.astro";
-import PurchaseForm from "../components/PurchaseForm.vue";
+// 购买流程已合并到定价页（/pricing/），此页仅作旧链接兼容重定向。
 ---
 
-<PageLayout
-  title="购买同步权限 - Silkio Space"
-  description="使用微信支付开通 Silkio Space 云同步权限。"
->
-  <fragment slot="title">购买同步权限</fragment>
-  <fragment slot="intro">
-    支付成功后会自动开通当前账号的云同步权限，无需手动配置。
-  </fragment>
-
-  <PurchaseForm client:load />
-</PageLayout>
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="refresh" content="0; url=/pricing/" />
+    <title>跳转中 - Silkio Space</title>
+  </head>
+  <body>
+    <script is:inline>
+      // 保留 ?plan= 等查询参数后跳转；脚本先于 meta refresh 生效
+      window.location.replace("/pricing/" + window.location.search);
+    </script>
+    <p style="font-family: sans-serif; padding: 2rem">
+      购买流程已合并到<a href="/pricing/" style="color: #9333ea">定价页</a>，正在为你跳转……
+    </p>
+  </body>
+</html>

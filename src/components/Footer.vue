@@ -6,7 +6,9 @@ const groups = [
   {
     title: "产品",
     links: [
-      { label: "其他产品", href: "/products/" },
+      { label: "定价与购买", href: "/pricing/" },
+      { label: "注册账号", href: "/register/" },
+      { label: "登录", href: "/login/" },
       { label: "博客", href: "/blog/" },
     ],
   },
@@ -14,7 +16,7 @@ const groups = [
     title: "支持",
     links: [
       { label: "联系我们", href: "/contact/" },
-      { label: "友情链接", href: "/links/" },
+      { label: "其他产品", href: "/products/" },
     ],
   },
   {

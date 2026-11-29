@@ -31,8 +31,10 @@ const props = withDefaults(defineProps<Props>(), {
           class="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row"
         >
           <a
-            href="#"
-            class="tds-transition flex h-11 w-48 items-center justify-center gap-2 rounded-btn bg-primary text-sm font-medium text-white hover:bg-[#3457b1]"
+            href="https://github.com/kwansen/silkio-space/releases"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="tds-transition flex h-11 w-48 items-center justify-center gap-2 rounded-btn bg-primary text-sm font-medium text-white hover:bg-primary-hover"
           >
             <slot name="primary">{{ props.primary }}</slot>
           </a>

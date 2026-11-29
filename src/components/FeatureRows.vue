@@ -53,7 +53,7 @@ function resolveVisual(f: Feature): Component {
           {{ f.desc }}
         </p>
         <a
-          href="#"
+          href="/blog/"
           class="tds-transition mt-6 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
         >
           {{ f.link }}

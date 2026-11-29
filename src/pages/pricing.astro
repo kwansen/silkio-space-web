@@ -1,44 +1,45 @@
 ---
 import PageLayout from "../layouts/PageLayout.astro";
+import PurchaseForm from "../components/PurchaseForm.vue";
 
 // 与后端 pay/config.js 默认套餐保持一致；页面加载后会尝试从 /api/pay/plans 刷新真实价格
 const defaultPlans = [
   {
+    id: "sub_month",
+    label: "连续包月",
+    amountYuan: 4,
+    renewAmountYuan: 6,
+    compareAtYuan: 6,
+    durationDays: 31,
+    tag: "首月特惠",
+    note: "次月起 ¥6/月自动续费，可随时取消",
+  },
+  {
     id: "month",
-    label: "月度同步权限",
-    amountYuan: 9.9,
-    durationDays: 30,
-    featured: false,
-    features: [
-      "30 天全功能云同步",
-      "多设备间笔记实时同步",
-      "支付后立即开通，无需配置",
-      "到期后本地数据不受影响",
-    ],
+    label: "单月",
+    amountYuan: 8,
+    durationDays: 31,
+    note: "支付后立即开通，不自动续费",
   },
   {
     id: "year",
-    label: "年度同步权限",
-    amountYuan: 99,
-    durationDays: 365,
+    label: "年卡",
+    amountYuan: 48,
+    durationDays: 372,
     featured: true,
-    features: [
-      "365 天全功能云同步",
-      "多设备间笔记实时同步",
-      "折合约 ¥0.27/天，比月付省 17%",
-      "到期后本地数据不受影响",
-    ],
+    tag: "最划算",
+    note: "折合约 ¥0.13/天",
   },
 ];
 
 const faqs = [
   {
-    q: "购买后权限如何生效？",
-    a: "支付成功后云同步权限会自动绑定到当前登录的 Silkio Space 账号，回到桌面客户端即可使用，无需任何手动配置。",
+    q: "连续包月是如何扣费的？",
+    a: "微信扫码确认签约后，先按首期价 ¥4 开通 31 天；此后每 31 天自动扣费 ¥6，每期扣款前微信都会下发扣款提醒。不需要时可在定价页购买面板随时解约。",
   },
   {
-    q: "支持哪些支付方式？",
-    a: "目前支持微信扫码支付。下单后会生成支付二维码，支付完成后页面自动确认并开通权限。",
+    q: "购买后权限如何生效？",
+    a: "支付成功后云同步权限会自动绑定到当前登录的 Silkio Space 账号，回到桌面客户端即可使用，无需任何手动配置。",
   },
   {
     q: "套餐到期后我的数据会丢失吗？",
@@ -46,82 +47,98 @@ const faqs = [
   },
   {
     q: "可以同时购买多个套餐吗？",
-    a: "重复购买时长会自动累加。例如先买月付再买年付，权限有效期会在原有到期时间上顺延。",
+    a: "重复购买时长会自动累加。例如先买月付再买年卡，权限有效期会在原有到期时间上顺延。",
   },
 ];
 ---
 
 <PageLayout
   title="定价 - Silkio Space"
-  description="Silkio Space 云同步权限定价：月付 ¥9.90，年付 ¥99。微信扫码支付，支付后立即开通。"
+  description="Silkio Space 是一款开源免费软件，无需注册登录即可使用全部功能；云同步为可选付费服务：连续包月首月 ¥4（此后 ¥6/月），单月 ¥8，年卡 ¥48，微信扫码支付后立即开通。"
+  wide
 >
-  <fragment slot="title">简单透明的定价</fragment>
+  <fragment slot="title">软件开源免费，无需注册登录</fragment>
   <fragment slot="intro">
-    基础功能永久免费，只需为云同步付费。按需选择月付或年付，随时购买，随时续费。
+    思刻空间是一款开源免费软件，不注册、不登录也能使用全部功能。云同步是可选服务：注册并登录账号后，文档即可在多设备间同步。连续包月、单月或年卡，按需选择，随时取消。
   </fragment>
 
+  <!-- 可选的云同步服务 -->
+  <div class="mb-10 text-center">
+    <h2 class="font-display text-2xl font-semibold text-carbon md:text-3xl">可选的云同步服务</h2>
+    <p class="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-pewter">
+      软件本身免费开源；开通下方任一套餐，文档即可在所有设备间自动同步。
+    </p>
+  </div>
+
   <!-- 套餐卡片 -->
-  <div class="grid gap-6 sm:grid-cols-2" id="pricing-plans">
+  <div class="grid gap-6 md:grid-cols-3" id="plans">
     {
       defaultPlans.map((plan) => (
         <div
-          class="tds-transition relative flex flex-col rounded-card border p-8"
-          class:list={plan.featured ? "border-primary shadow-[0_8px_30px_rgba(124,58,237,0.08)]" : "border-hairline"}
+          class="tds-transition relative flex flex-col rounded-card border p-8 text-center"
+          class:list={plan.featured ? "border-primary" : "border-hairline card-hover"}
           data-plan-card={plan.id}
         >
-          {plan.featured && (
-            <span class="absolute -top-3 left-8 rounded-btn bg-primary px-3 py-1 text-xs font-medium text-white">
-              更划算
+          {plan.tag && (
+            <span
+              class="tds-transition absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-3.5 py-1 text-xs font-medium text-white"
+              class:list={plan.featured || plan.compareAtYuan ? "bg-primary" : "bg-carbon"}
+            >
+              {plan.tag}
             </span>
           )}
-          <h2 class="font-display text-lg font-medium text-carbon">{plan.label}</h2>
-          <p class="mt-5 flex items-baseline gap-1">
-            <span class="font-display text-[40px] font-semibold leading-none text-carbon">
-              ¥{plan.amountYuan.toFixed(2).replace(/\.00$/, "")}
-            </span>
-            <span class="text-sm text-fog">/ {plan.durationDays} 天</span>
-          </p>
-          <p class="mt-2 text-xs text-fog" data-plan-perday={plan.id}>
-            折合 ¥{(plan.amountYuan / plan.durationDays).toFixed(2)} / 天
-          </p>
-          <ul class="mt-7 flex flex-col gap-3 border-t border-hairline pt-7">
-            {plan.features.map((feature) => (
-              <li class="flex items-start gap-2.5 text-sm text-graphite">
-                <svg
-                  class="mt-0.5 h-4 w-4 shrink-0 text-primary"
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <path
-                    fill-rule="evenodd"
-                    d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.2 7.3a1 1 0 0 1-1.42.004L3.29 9.24a1 1 0 1 1 1.42-1.408l2.086 2.104 6.494-6.58a1 1 0 0 1 1.414-.065Z"
-                    clip-rule="evenodd"
-                  />
-                </svg>
-                <span>{feature}</span>
-              </li>
-            ))}
-          </ul>
-          <a
-            href={`/purchase/?plan=${plan.id}`}
+          <div class="flex flex-1 flex-col items-center">
+            <h2 class="font-display text-lg font-medium text-carbon">{plan.label}</h2>
+            <p class="mt-5 flex h-11 items-baseline justify-center gap-2">
+              <span
+                data-plan-price={plan.id}
+                class="font-display text-[44px] font-semibold leading-none tracking-tight"
+                class:list={plan.compareAtYuan ? "text-primary" : "text-carbon"}
+              >
+                ¥{plan.amountYuan.toFixed(2).replace(/\.00$/, "")}
+              </span>
+              {plan.compareAtYuan && (
+                <span class="text-sm text-fog line-through">
+                  ¥{plan.compareAtYuan.toFixed(2).replace(/\.00$/, "")}
+                </span>
+              )}
+            </p>
+            <p class="mt-1.5 text-sm text-fog">/ {plan.durationDays} 天全功能云同步</p>
+            <p class="mt-4 flex min-h-11 items-start justify-center px-2 text-xs leading-relaxed text-fog">
+              {plan.renewAmountYuan ? `首期价，${plan.note}` : plan.note}
+            </p>
+          </div>
+          <button
+            type="button"
+            data-plan-select={plan.id}
             class:list={[
-              "tds-transition mt-8 flex h-11 items-center justify-center rounded-btn text-sm font-medium",
+              "tds-transition mt-2 flex h-11 w-full cursor-pointer items-center justify-center rounded-btn text-sm font-medium",
               plan.featured
-                ? "bg-primary text-white hover:bg-[#3457b1]"
+                ? "bg-primary text-white hover:bg-primary-hover"
                 : "border border-carbon text-carbon hover:bg-carbon hover:text-white",
             ]}
           >
-            立即购买
-          </a>
+            选择此套餐
+          </button>
         </div>
       ))
     }
   </div>
 
   <p class="mt-6 text-center text-xs text-fog">
-    价格支持微信扫码支付 · 支付成功后自动开通 · 权益绑定账号，多设备通用
+    微信扫码支付 · 支付成功后自动开通 · 权益绑定账号，多设备通用
   </p>
+
+  <!-- 购买面板：与套餐卡片同页，点选套餐后登录并扫码支付 -->
+  <div id="buy" class="mt-14 rounded-card border border-hairline px-6 py-10 sm:px-10">
+    <h2 class="text-center font-display text-xl font-semibold text-carbon">购买</h2>
+    <p class="mt-2 text-center text-sm text-pewter">
+      选择上方套餐，登录后微信扫码支付，支付成功即自动开通云同步权限。
+    </p>
+    <div class="mt-8">
+      <PurchaseForm client:load />
+    </div>
+  </div>
 
   <!-- 常见问题 -->
   <div class="mt-20">
@@ -129,7 +146,7 @@ const faqs = [
     <div class="mt-8 flex flex-col gap-4">
       {
         faqs.map((faq) => (
-          <details class="group rounded-card border border-hairline px-6 py-4 open:border-hairline">
+          <details class="tds-transition group rounded-card border border-hairline bg-white px-6 py-4 open:border-[#d0d1d2] hover:border-[#d0d1d2]">
             <summary class="cursor-pointer list-none text-sm font-medium text-carbon marker:hidden [&::-webkit-details-marker]:hidden">
               <span class="flex items-center justify-between gap-4">
                 {faq.q}
@@ -154,22 +171,22 @@ const faqs = [
     </div>
   </div>
 
-  <!-- 底部 CTA -->
-  <div class="mt-20 rounded-card bg-ash px-8 py-12 text-center">
-    <h2 class="font-display text-2xl font-semibold text-carbon">准备好让笔记随处可及了吗</h2>
-    <p class="mx-auto mt-3 max-w-md text-sm text-pewter">
+  <!-- 底部 CTA：与首页 CTASection 同款深色收尾 -->
+  <div class="mt-20 rounded-card bg-carbon px-8 py-14 text-center">
+    <h2 class="font-display text-2xl font-semibold text-white">准备好让笔记随处可及了吗</h2>
+    <p class="mx-auto mt-3 max-w-md text-sm leading-relaxed text-fog">
       购买云同步权限后，你的每一次思考都会在所有设备上即刻留存。
     </p>
     <a
-      href="/purchase/"
-      class="tds-transition mx-auto mt-8 flex h-11 w-48 items-center justify-center rounded-btn bg-primary text-sm font-medium text-white hover:bg-[#3457b1]"
+      href="#plans"
+      class="tds-transition mx-auto mt-8 flex h-11 w-48 items-center justify-center rounded-btn bg-primary text-sm font-medium text-white hover:bg-primary-hover"
     >
-      购买同步权限
+      选择套餐
     </a>
   </div>
 </PageLayout>
 
-<!-- 客户端渐进增强：若后端可访问，用真实套餐数据覆盖静态价格 -->
+<!-- 客户端渐进增强：若后端可访问，用真实套餐数据覆盖静态价格；套餐卡点选后滚动到同页支付面板 -->
 <script>
   const API_ROOT = (import.meta.env.PUBLIC_SYNC_API_BASE_URL || window.location.origin)
     .replace(/\/+$/, "")
@@ -180,23 +197,24 @@ const faqs = [
     .then((data) => {
       const plans = Array.isArray(data.plans) ? data.plans : [];
       for (const plan of plans) {
-        const priceEl = document.querySelector(`[data-plan-card="${plan.id}"] .text-\\[40px\\]`);
+        const priceEl = document.querySelector<HTMLElement>(
+          `[data-plan-price="${plan.id}"]`,
+        );
         if (priceEl && typeof plan.amountYuan === "number") {
           priceEl.textContent = `¥${plan.amountYuan.toFixed(2).replace(/\.00$/, "")}`;
         }
-        const perDayEl = document.querySelector(`[data-plan-perday="${plan.id}"]`);
-        if (perDayEl && typeof plan.amountYuan === "number" && plan.durationDays > 0) {
-          perDayEl.textContent = `折合 ¥${(plan.amountYuan / plan.durationDays).toFixed(2)} / 天`;
-        }
-        const buyBtn = document.querySelector(`a[href="/purchase/?plan=${plan.id}"]`);
-        if (!buyBtn) continue;
-        buyBtn.setAttribute(
-          "href",
-          `/purchase/?plan=${encodeURIComponent(plan.id)}`,
-        );
       }
     })
     .catch(() => {
       /* 后端不可达时保留静态默认价格 */
     });
+
+  document.querySelectorAll("[data-plan-select]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const planId = btn.getAttribute("data-plan-select");
+      if (!planId) return;
+      window.dispatchEvent(new CustomEvent("silkio:select-plan", { detail: { planId } }));
+      document.getElementById("buy")?.scrollIntoView({ behavior: "smooth" });
+    });
+  });
 </script>

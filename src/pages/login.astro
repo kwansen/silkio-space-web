@@ -1,0 +1,16 @@
+---
+import PageLayout from "../layouts/PageLayout.astro";
+import LoginView from "../components/LoginView.vue";
+---
+
+<PageLayout
+  title="登录 - Silkio Space"
+  description="登录 Silkio Space 账号，购买云同步权限时会自动绑定到该账号。"
+>
+  <fragment slot="title">登录</fragment>
+  <fragment slot="intro">
+    桌面客户端内已可登录；网页登录用于在浏览器中购买和管理云同步权限。
+  </fragment>
+
+  <LoginView client:load />
+</PageLayout>

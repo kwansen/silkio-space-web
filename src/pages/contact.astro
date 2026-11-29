@@ -6,11 +6,13 @@ import Mail from "../icons/Mail.vue";
 const channels = [
   {
     name: "微信",
+    label: "微信号",
     value: "kwanseninf",
     icon: Wechat,
   },
   {
     name: "邮箱",
+    label: "邮箱地址",
     value: "feedback@silkio.cn",
     icon: Mail,
   },
@@ -25,19 +27,22 @@ const channels = [
 
   <div class="grid gap-6 md:grid-cols-2">
     {channels.map((c) => (
-      <div class="rounded-card border border-hairline bg-white p-6">
+      <div class="card card-hover p-7">
         {c.icon && (
-          <c.icon class="mb-3 text-2xl text-primary" aria-hidden="true" />
+          <div class="flex h-11 w-11 items-center justify-center rounded-full bg-purple-50 text-primary">
+            <c.icon class="text-xl" aria-hidden="true" />
+          </div>
         )}
-        <h2 class="text-sm font-medium text-carbon">{c.name}</h2>
+        <h2 class="mt-4 text-sm font-medium text-carbon">{c.name}</h2>
         <button
           type="button"
           data-copy={c.value}
           class="tds-transition mt-2 block cursor-pointer text-base text-primary hover:underline"
-          title="点击复制"
+          title="点击复制{c.label}"
         >
           {c.value}
         </button>
+        <p class="mt-1 text-xs text-fog">{c.label} · 点击复制</p>
       </div>
     ))}
   </div>

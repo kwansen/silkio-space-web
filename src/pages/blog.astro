@@ -13,24 +13,22 @@ const posts = (await getCollection("blog")).sort(
     产品思考、设计决策与开发札记，记录思刻空间是如何一步步长出来的。
   </fragment>
 
-  <ul class="mt-2 border-t border-neutral-100">
+  <ul class="overflow-hidden rounded-card border border-hairline bg-white">
     {
       posts.map((p) => (
-        <li class="border-b border-neutral-100">
+        <li class="border-b border-hairline last:border-b-0">
           <a
             href={`/blog/${p.id}/`}
-            class="tds-transition group grid h-16 grid-cols-[1fr_auto] items-center gap-4 hover:bg-neutral-50"
+            class="tds-transition group flex items-center justify-between gap-6 px-6 py-5 hover:bg-ash"
           >
-            <div class="min-w-0 flex flex-col justify-center py-2 pl-2">
-              <div class="truncate text-sm font-medium text-carbon group-hover:text-primary">
+            <div class="min-w-0">
+              <div class="tds-transition truncate text-[15px] font-medium text-carbon group-hover:text-primary">
                 {p.data.title}
               </div>
-              <div class="truncate text-xs text-neutral-400">
-                {p.data.excerpt}
-              </div>
+              <div class="mt-1.5 truncate text-sm text-pewter">{p.data.excerpt}</div>
             </div>
             <time
-              class="whitespace-nowrap px-4 text-right text-xs text-neutral-400"
+              class="whitespace-nowrap text-xs text-fog"
               datetime={p.data.date.toISOString()}
             >
               {p.data.date.toISOString().slice(0, 10)}
@@ -40,4 +38,9 @@ const posts = (await getCollection("blog")).sort(
       ))
     }
   </ul>
+  {
+    posts.length === 0 && (
+      <p class="text-sm text-fog">还没有文章，敬请期待。</p>
+    )
+  }
 </PageLayout>

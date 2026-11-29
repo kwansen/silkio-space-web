@@ -9,11 +9,8 @@ const githubUrl = "https://github.com/kwansen/silkio-space";
 
 const links = [
   { label: "博客", href: "/blog/" },
-  { label: "联系我们", href: "/contact/" },
-  { label: "其他产品", href: "/products/" },
   { label: "定价", href: "/pricing/" },
-  { label: "购买同步", href: "/purchase/" },
-  { label: "注册", href: "/register/" },
+  { label: "联系我们", href: "/contact/" },
 ];
 const solid = ref(false);
 const drawerOpen = ref(false);
@@ -74,8 +71,16 @@ onUnmounted(() =>
           <GitHubIcon />
         </a>
         <a
-          href="#"
-          class="tds-transition flex h-9 w-28 items-center justify-center gap-2 rounded-btn bg-primary text-sm font-medium text-white hover:bg-[#3457b1]"
+          href="/login/"
+          class="tds-transition flex h-9 items-center justify-center rounded-btn px-3 text-sm font-medium text-graphite hover:bg-ash"
+        >
+          登录
+        </a>
+        <a
+          href="https://github.com/kwansen/silkio-space/releases"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="tds-transition flex h-9 w-28 items-center justify-center gap-2 rounded-btn bg-primary text-sm font-medium text-white hover:bg-primary-hover"
         >
           <WindowsIcon class="h-4 w-4" aria-hidden="true" />
           下载
@@ -107,7 +112,14 @@ onUnmounted(() =>
       >
         {{ l.label }}
       </a>
-      <a href="#" class="block py-2 text-sm font-medium text-carbon">下载</a>
+      <a href="/login/" class="block py-2 text-sm font-medium text-carbon">登录</a>
+      <a
+        href="https://github.com/kwansen/silkio-space/releases"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="block py-2 text-sm font-medium text-carbon"
+        >下载</a
+      >
     </div>
   </header>
 </template>
