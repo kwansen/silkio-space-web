@@ -1,12 +1,8 @@
 <script setup lang="ts">
 import { ref } from "vue";
 
-const fallbackApiRoot =
-  typeof window === "undefined"
-    ? "https://space.silkio.cn"
-    : import.meta.env.DEV
-      ? "http://localhost:8787"
-      : window.location.origin;
+// 统一使用生产 API；需要指向其他环境时用 PUBLIC_SYNC_API_BASE_URL 覆盖。
+const fallbackApiRoot = "https://space.silkio.cn";
 
 const API_ROOT = (import.meta.env.PUBLIC_SYNC_API_BASE_URL || fallbackApiRoot)
   .replace(/\/+$/, "")
