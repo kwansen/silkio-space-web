@@ -13,6 +13,9 @@ const TOKEN_KEY = "silkio-space-session-token";
 // 微信委托代扣需额外申请，且要求商户稳定运营一段时间；当前先关闭用户入口。
 // 代码路径保留，后续资质满足时改为 true 即可恢复。
 const SUBSCRIPTION_VISIBLE = false;
+const PUBLIC_PLAN_IDS = new Set(
+  SUBSCRIPTION_VISIBLE ? ["month", "year", "sub_month"] : ["month", "year"],
+);
 
 interface Plan {
   id: string;
@@ -133,9 +136,7 @@ async function api(path: string, options: RequestInit = {}) {
 }
 
 function visiblePlans(items: Plan[]): Plan[] {
-  return SUBSCRIPTION_VISIBLE
-    ? items
-    : items.filter((plan) => plan.id !== "sub_month" && !plan.autoRenew);
+  return items.filter((plan) => PUBLIC_PLAN_IDS.has(plan.id));
 }
 
 async function loadPlans() {
@@ -153,8 +154,7 @@ async function loadPlans() {
 
 function onSelectPlan(event: Event) {
   const detail = (event as CustomEvent).detail as { planId?: string } | undefined;
-  if (!detail?.planId) return;
-  if (!SUBSCRIPTION_VISIBLE && detail.planId === "sub_month") return;
+  if (!detail?.planId || !PUBLIC_PLAN_IDS.has(detail.planId)) return;
   selectedPlan.value = detail.planId;
 }
 
@@ -269,8 +269,8 @@ async function terminateSubscription() {
 
 async function startPurchase() {
   if (busy.value) return;
-  if (!SUBSCRIPTION_VISIBLE && (isSubscription.value || selectedPlan.value === "sub_month")) {
-    setMessage("连续包月暂未开放，请选择单月或年卡。", true);
+  if (!PUBLIC_PLAN_IDS.has(selectedPlan.value)) {
+    setMessage("该套餐暂不可购买，请选择可用套餐。", true);
     return;
   }
   stopPolling();
@@ -326,7 +326,7 @@ function logout() {
 onMounted(() => {
   token.value = localStorage.getItem(TOKEN_KEY) || "";
   const requested = new URLSearchParams(window.location.search).get("plan");
-  if (requested && (SUBSCRIPTION_VISIBLE || requested !== "sub_month")) {
+  if (requested && PUBLIC_PLAN_IDS.has(requested)) {
     selectedPlan.value = requested;
   }
   // 登录入口统一为 /login/，登录成功后凭 redirect 回到当前页继续购买
