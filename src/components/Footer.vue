@@ -1,5 +1,4 @@
 <script setup lang="ts">
-// TODO: 替换为实际的仓库地址
 const githubUrl = "https://github.com/kwansen/silkio-space";
 
 const groups = [

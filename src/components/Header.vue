@@ -4,7 +4,6 @@ import SilkioSpaceIcon from "../icons/SilkioSpace.vue";
 import GitHubIcon from "../icons/GitHub.vue";
 import WindowsIcon from "../icons/Windows.vue";
 
-// TODO: 替换为实际的仓库地址
 const githubUrl = "https://github.com/kwansen/silkio-space";
 
 const links = [

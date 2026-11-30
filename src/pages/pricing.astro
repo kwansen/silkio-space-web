@@ -2,24 +2,27 @@
 import PageLayout from "../layouts/PageLayout.astro";
 import PurchaseForm from "../components/PurchaseForm.vue";
 
-// 与后端 pay/config.js 默认套餐保持一致；页面加载后会尝试从 /api/pay/plans 刷新真实价格
-const defaultPlans = [
-  {
-    id: "sub_month",
-    label: "连续包月",
-    amountYuan: 4,
-    renewAmountYuan: 6,
-    compareAtYuan: 6,
-    durationDays: 31,
-    tag: "首月特惠",
-    note: "次月起 ¥6/月自动续费，可随时取消",
-  },
+// 当前只展示单月与年卡；连续包月因微信委托代扣需额外申请，暂不开放。
+// 页面加载后会尝试从 /api/pay/plans 刷新真实价格。
+interface Plan {
+  id: string;
+  label: string;
+  amountYuan: number;
+  durationDays: number;
+  note: string;
+  featured?: boolean;
+  tag?: string;
+  compareAtYuan?: number;
+  renewAmountYuan?: number;
+}
+
+const defaultPlans: Plan[] = [
   {
     id: "month",
     label: "单月",
     amountYuan: 8,
     durationDays: 31,
-    note: "支付后立即开通，不自动续费",
+    note: "支付后立即开通，到期后需重新购买",
   },
   {
     id: "year",
@@ -33,10 +36,6 @@ const defaultPlans = [
 ];
 
 const faqs = [
-  {
-    q: "连续包月是如何扣费的？",
-    a: "微信扫码确认签约后，先按首期价 ¥4 开通 31 天；此后每 31 天自动扣费 ¥6，每期扣款前微信都会下发扣款提醒。不需要时可在定价页购买面板随时解约。",
-  },
   {
     q: "购买后权限如何生效？",
     a: "支付成功后云同步权限会自动绑定到当前登录的 Silkio Space 账号，回到桌面客户端即可使用，无需任何手动配置。",
@@ -54,12 +53,12 @@ const faqs = [
 
 <PageLayout
   title="定价 - Silkio Space"
-  description="Silkio Space 是一款开源免费软件，无需注册登录即可使用全部功能；云同步为可选付费服务：连续包月首月 ¥4（此后 ¥6/月），单月 ¥8，年卡 ¥48，微信扫码支付后立即开通。"
+  description="Silkio Space 是一款开源免费软件，无需注册登录即可使用全部功能；云同步为可选付费服务：单月 ¥8，年卡 ¥48，微信扫码支付后立即开通。"
   wide
 >
   <fragment slot="title">软件开源免费，无需注册登录</fragment>
   <fragment slot="intro">
-    思刻空间是一款开源免费软件，不注册、不登录也能使用全部功能。云同步是可选服务：注册并登录账号后，文档即可在多设备间同步。连续包月、单月或年卡，按需选择，随时取消。
+    思刻空间是一款开源免费软件，不注册、不登录也能使用全部功能。云同步是可选服务：注册并登录账号后，文档即可在多设备间同步。提供单月与年卡两种套餐，按需选择。
   </fragment>
 
   <!-- 可选的云同步服务 -->
@@ -71,7 +70,7 @@ const faqs = [
   </div>
 
   <!-- 套餐卡片 -->
-  <div class="grid gap-6 md:grid-cols-3" id="plans">
+  <div class="mx-auto grid max-w-2xl gap-6 md:grid-cols-2" id="plans">
     {
       defaultPlans.map((plan) => (
         <div

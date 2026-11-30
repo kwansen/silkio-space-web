@@ -10,6 +10,10 @@ const API_ROOT = (import.meta.env.PUBLIC_SYNC_API_BASE_URL || fallbackApiRoot)
 const apiUrl = (path: string) => `${API_ROOT}/api${path}`;
 const TOKEN_KEY = "silkio-space-session-token";
 
+// 微信委托代扣需额外申请，且要求商户稳定运营一段时间；当前先关闭用户入口。
+// 代码路径保留，后续资质满足时改为 true 即可恢复。
+const SUBSCRIPTION_VISIBLE = false;
+
 interface Plan {
   id: string;
   label: string;
@@ -128,23 +132,30 @@ async function api(path: string, options: RequestInit = {}) {
   return data;
 }
 
+function visiblePlans(items: Plan[]): Plan[] {
+  return SUBSCRIPTION_VISIBLE
+    ? items
+    : items.filter((plan) => plan.id !== "sub_month" && !plan.autoRenew);
+}
+
 async function loadPlans() {
   try {
     const data = await api("/pay/plans");
     const remote: Plan[] = data.plans || [];
-    if (remote.length) plans.value = remote;
-    else plans.value = FALLBACK_PLANS;
+    plans.value = remote.length ? visiblePlans(remote) : visiblePlans(FALLBACK_PLANS);
   } catch {
-    plans.value = FALLBACK_PLANS;
+    plans.value = visiblePlans(FALLBACK_PLANS);
   }
   if (!plans.value.some((item) => item.id === selectedPlan.value)) {
-    selectedPlan.value = plans.value[0].id;
+    selectedPlan.value = plans.value[0]?.id ?? "month";
   }
 }
 
 function onSelectPlan(event: Event) {
   const detail = (event as CustomEvent).detail as { planId?: string } | undefined;
-  if (detail?.planId) selectedPlan.value = detail.planId;
+  if (!detail?.planId) return;
+  if (!SUBSCRIPTION_VISIBLE && detail.planId === "sub_month") return;
+  selectedPlan.value = detail.planId;
 }
 
 function orderStatusText(status: string) {
@@ -157,8 +168,8 @@ function orderStatusText(status: string) {
 }
 
 function contractStatusText(status: string) {
-  if (status === "ACTIVE") return "签约成功，扣款完成后云同步权限将自动开通。";
-  if (status === "TERMINATED") return "连续包月协议已解约。";
+  if (status === "ACTIVE") return "连续包月已生效，当前周期权益保留至到期。";
+  if (status === "TERMINATED") return "连续包月协议已解约，当前周期权益保留至到期。";
   if (status === "SIGNING") return "请使用微信扫码确认签约；签约成功后将按首期价格自动扣款开通。";
   return "请使用微信扫码确认签约。";
 }
@@ -225,13 +236,48 @@ function scheduleContractPoll(deadline: number) {
   }, 3000);
 }
 
-async function startPurchase() {
-  if (busy.value) return;
+async function refreshContract() {
+  try {
+    const data = await api("/pay/wechat/contract");
+    contract.value = data.contract;
+  } catch {
+    // 连续包月未开通或查询失败时不打扰购买流程
+  }
+}
+
+async function terminateSubscription() {
+  if (busy.value || contract.value?.status !== "ACTIVE") return;
+  if (!window.confirm("确认关闭自动续费？当前周期权益保留至到期。")) return;
+
   stopPolling();
   busy.value = true;
   setMessage("");
   try {
-    if (isSubscription.value) {
+    const data = await api("/pay/wechat/contract/terminate", {
+      method: "POST",
+      body: JSON.stringify({}),
+    });
+    contract.value = data.contract;
+    statusText.value = contractStatusText(data.contract.status);
+    setMessage("已关闭自动续费，当前周期权益保留至到期。");
+  } catch (error) {
+    setMessage(error instanceof Error ? error.message : String(error), true);
+  } finally {
+    busy.value = false;
+  }
+}
+
+async function startPurchase() {
+  if (busy.value) return;
+  if (!SUBSCRIPTION_VISIBLE && (isSubscription.value || selectedPlan.value === "sub_month")) {
+    setMessage("连续包月暂未开放，请选择单月或年卡。", true);
+    return;
+  }
+  stopPolling();
+  busy.value = true;
+  setMessage("");
+  try {
+    if (SUBSCRIPTION_VISIBLE && isSubscription.value) {
       const data = await api("/pay/wechat/contract/sign", {
         method: "POST",
         body: JSON.stringify({ plan: selectedPlan.value }),
@@ -280,13 +326,16 @@ function logout() {
 onMounted(() => {
   token.value = localStorage.getItem(TOKEN_KEY) || "";
   const requested = new URLSearchParams(window.location.search).get("plan");
-  if (requested) selectedPlan.value = requested;
+  if (requested && (SUBSCRIPTION_VISIBLE || requested !== "sub_month")) {
+    selectedPlan.value = requested;
+  }
   // 登录入口统一为 /login/，登录成功后凭 redirect 回到当前页继续购买
   loginUrl.value = `/login/?redirect=${encodeURIComponent(
     window.location.pathname + window.location.search,
   )}`;
   window.addEventListener("silkio:select-plan", onSelectPlan);
   loadPlans();
+  if (SUBSCRIPTION_VISIBLE && token.value) void refreshContract();
 });
 
 onUnmounted(() => {
@@ -340,6 +389,32 @@ onUnmounted(() => {
         </span>
       </div>
       <p v-else class="text-sm text-fog">正在获取套餐信息…</p>
+
+      <div
+        v-if="SUBSCRIPTION_VISIBLE && contract?.status === 'ACTIVE'"
+        class="flex items-center justify-between gap-4 rounded-btn border border-hairline px-4 py-3 text-sm"
+      >
+        <div>
+          <p class="font-medium text-carbon">连续包月已生效</p>
+          <p class="mt-0.5 text-xs text-pewter">
+            关闭后不再自动续费，当前周期权益保留至到期。
+          </p>
+        </div>
+        <button
+          type="button"
+          :disabled="busy"
+          class="shrink-0 text-xs text-pewter hover:underline disabled:cursor-not-allowed disabled:opacity-60"
+          @click="terminateSubscription"
+        >
+          {{ busy ? "处理中…" : "关闭自动续费" }}
+        </button>
+      </div>
+      <p
+        v-else-if="SUBSCRIPTION_VISIBLE && contract?.status === 'TERMINATED'"
+        class="rounded-btn border border-hairline px-4 py-3 text-xs text-pewter"
+      >
+        连续包月已解约，当前周期权益保留至到期。
+      </p>
 
       <a href="#plans" class="text-xs text-primary hover:underline">更换套餐</a>
 
